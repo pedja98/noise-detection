@@ -216,3 +216,22 @@ for cls in (CNN, CRNN, DNN, RNN):
 ```
 
 Expected output: each model prints a shape of `torch.Size([2, 2])`.
+
+## Command cheat sheet
+
+| Command | What it does | When to use it |
+| --- | --- | --- |
+| `uv sync` | Installs/synchronizes dependencies using `pyproject.toml` and `uv.lock`. | First-time setup or after dependencies change. |
+| `uv run noise-detection data --train-epochs 10 --checkpoint-dir checkpoints` | Trains all four models on folder-per-class data in `data/` (random 80/20 train/val split), saves `checkpoints/<model>.pt`, prints validation metrics to stderr, then evaluates on `data/`. | Creating checkpoints for the first time or retraining on labeled data. |
+| `uv run noise-detection data --checkpoint-dir checkpoints --output results.csv` | Loads the trained checkpoints from `checkpoints/` and runs inference on `data/` **without training**; writes the prediction CSV. | Producing predictions with existing models, or re-running evaluation after training. |
+| `uv run noise-detection data --labels ok,glitch` | Runs inference on flat `.wav` files in `data/` using the given class names (default `ok,glitch`). | Unlabeled audio placed directly in `data/`; use `--checkpoint-dir` if you have trained models. |
+| `uv run noise-detection train_data --train-epochs 10 --checkpoint-dir checkpoints --output results/train_eval.csv` | Trains on a dedicated folder-per-class training set (`train_data/`) and saves checkpoints. | Your labeled training data lives in its own folder (dataset A). |
+| `uv run noise-detection test_data --checkpoint-dir checkpoints --output results/test_predictions.csv` | Runs inference with saved checkpoints on a different folder (`test_data/`), labeled or flat, without training. | Checking generalization on a held-out test set (dataset B); compare the CSV predictions with the folder labels for accuracy/F1. |
+| `uv run pytest` | Runs the test suite in `tests/`. | Verifying everything still works after code changes. |
+| `source .venv/bin/activate` then `noise-detection data` | Runs the CLI from the existing virtualenv instead of via `uv run`. | Optional, if you prefer working inside an activated venv. |
+
+Notes:
+
+- Training (`--train-epochs`) requires **folder-per-class** data with at least two non-empty class subfolders.
+- A test set used with checkpoints must have the **same class names and number of classes** as the training set.
+- To train on one dataset and test on another, run the training command first, then run the test command pointing at the other folder with the same `--checkpoint-dir`.
