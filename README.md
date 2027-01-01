@@ -5,6 +5,10 @@ on audio files organized in a folder-per-class layout and prints a CSV table of
 predicted classes. `ast` is an Audio Spectrogram Transformer and `panns` is a
 compact PANNs CNN14-style audio tagging network.
 
+For a detailed explanation of labeled training data, what training does, how
+checkpoints persist across sessions, and how to test trained models on new
+audio, see [`docs/training_and_testing.md`](docs/training_and_testing.md).
+
 ## Quick start
 
 If you have labeled audio in folder‑per‑class format, run the two‑step workflow
