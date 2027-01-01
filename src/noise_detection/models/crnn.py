@@ -1,3 +1,5 @@
+"""Convolutional Recurrent Neural Network (CRNN) model."""
+
 import torch.nn as nn
 from torch import Tensor
 

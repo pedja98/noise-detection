@@ -1,3 +1,5 @@
+"""Recurrent Neural Network (RNN) model using GRU layers."""
+
 import torch.nn as nn
 from torch import Tensor
 

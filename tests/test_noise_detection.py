@@ -12,10 +12,12 @@ from noise_detection.audio.model_factory import ModelFactory
 from noise_detection.audio.predictor import AudioPredictor
 from noise_detection.config.audio import AUDIO_CFG
 from noise_detection.datasets.audio_noise_dataset import AudioNoiseDataset
+from noise_detection.models.ast import AST
 from noise_detection.models.cnn import CNN
 from noise_detection.models.crnn import CRNN
 from noise_detection.models.dnn import DNN
 from noise_detection.models.noise_model import ModelConfig
+from noise_detection.models.panns import PANNsCNN14
 from noise_detection.models.rnn import RNN
 
 
@@ -41,7 +43,7 @@ def write_24bit_wav(path, sr=16000, frames=160):
 
 # --- Models ---
 
-@pytest.mark.parametrize("cls", [CNN, CRNN, DNN, RNN])
+@pytest.mark.parametrize("cls", [CNN, CRNN, DNN, RNN, AST, PANNsCNN14])
 def test_model_forward_shapes(cls):
     cfg = ModelConfig(n_mels=64, time_frames=126, num_classes=2)
     x = torch.randn(2, 1, 64, 126)
@@ -180,9 +182,11 @@ def test_main_train_saves_checkpoints_and_evaluates(tmp_path, capsys):
     ckpt = tmp_path / "checkpoints"
     main([str(data), "--train-epochs", "1", "--checkpoint-dir", str(ckpt), "--batch-size", "2"])
     assert sorted(p.name for p in ckpt.glob("*.pt")) == [
+        "ast.pt",
         "cnn.pt",
         "crnn.pt",
         "dnn.pt",
+        "panns.pt",
         "rnn.pt",
     ]
     out = capsys.readouterr().out

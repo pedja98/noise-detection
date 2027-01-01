@@ -1,7 +1,9 @@
 # Noise Detection — Usage Guide
 
-This project runs four PyTorch models (`cnn`, `crnn`, `dnn`, `rnn`) on audio files
-organized in a folder-per-class layout and prints a CSV table of predicted classes.
+This project runs six PyTorch models (`cnn`, `crnn`, `dnn`, `rnn`, `ast`, `panns`)
+on audio files organized in a folder-per-class layout and prints a CSV table of
+predicted classes. `ast` is an Audio Spectrogram Transformer and `panns` is a
+compact PANNs CNN14-style audio tagging network.
 
 ## Quick start
 
@@ -29,7 +31,7 @@ uv run noise-detection data \
     --output results.csv
 ```
 
-This loads the four checkpoints, runs inference on all audio files in `data/`,
+This loads the checkpoints, runs inference on all audio files in `data/`,
 prints a CSV table to stdout, and writes it to `results.csv`.
 
 ---
@@ -116,9 +118,11 @@ model:
 
 ```text
 checkpoints/
+├── ast.pt
 ├── cnn.pt
 ├── crnn.pt
 ├── dnn.pt
+├── panns.pt
 └── rnn.pt
 ```
 
@@ -204,13 +208,15 @@ A quick manual forward-pass sanity check (no data needed):
 uv run python -c "
 import torch
 from noise_detection.models.noise_model import ModelConfig
+from noise_detection.models.ast import AST
 from noise_detection.models.cnn import CNN
 from noise_detection.models.crnn import CRNN
 from noise_detection.models.dnn import DNN
+from noise_detection.models.panns import PANNsCNN14
 from noise_detection.models.rnn import RNN
 cfg = ModelConfig(n_mels=64, time_frames=126, num_classes=2)
 x = torch.randn(2, 1, 64, 126)
-for cls in (CNN, CRNN, DNN, RNN):
+for cls in (CNN, CRNN, DNN, RNN, AST, PANNsCNN14):
     print(cls.name, cls(cfg)(x).shape)
 "
 ```
@@ -222,7 +228,7 @@ Expected output: each model prints a shape of `torch.Size([2, 2])`.
 | Command | What it does | When to use it |
 | --- | --- | --- |
 | `uv sync` | Installs/synchronizes dependencies using `pyproject.toml` and `uv.lock`. | First-time setup or after dependencies change. |
-| `uv run noise-detection data --train-epochs 10 --checkpoint-dir checkpoints` | Trains all four models on folder-per-class data in `data/` (random 80/20 train/val split), saves `checkpoints/<model>.pt`, prints validation metrics to stderr, then evaluates on `data/`. | Creating checkpoints for the first time or retraining on labeled data. |
+| `uv run noise-detection data --train-epochs 10 --checkpoint-dir checkpoints` | Trains all six models on folder-per-class data in `data/` (random 80/20 train/val split), saves `checkpoints/<model>.pt`, prints validation metrics to stderr, then evaluates on `data/`. | Creating checkpoints for the first time or retraining on labeled data. |
 | `uv run noise-detection data --checkpoint-dir checkpoints --output results.csv` | Loads the trained checkpoints from `checkpoints/` and runs inference on `data/` **without training**; writes the prediction CSV. | Producing predictions with existing models, or re-running evaluation after training. |
 | `uv run noise-detection data --labels ok,glitch` | Runs inference on flat `.wav` files in `data/` using the given class names (default `ok,glitch`). | Unlabeled audio placed directly in `data/`; use `--checkpoint-dir` if you have trained models. |
 | `uv run noise-detection train_data --train-epochs 10 --checkpoint-dir checkpoints --output results/train_eval.csv` | Trains on a dedicated folder-per-class training set (`train_data/`) and saves checkpoints. | Your labeled training data lives in its own folder (dataset A). |

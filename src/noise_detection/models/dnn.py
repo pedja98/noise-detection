@@ -1,3 +1,5 @@
+"""Deep Neural Network (DNN) model (multi-layer perceptron)."""
+
 import torch.nn as nn
 from torch import Tensor
 
