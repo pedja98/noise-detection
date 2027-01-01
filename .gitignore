@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# User audio files (keep the data folder itself)
+data/*
+
+# Auto-generated evaluation results (timestamped CSVs)
+results/
+!results/.gitkeep

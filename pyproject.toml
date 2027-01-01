@@ -1,0 +1,32 @@
+[project]
+name = "noise-detection"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "pedja98", email = "predragmirkovic1998@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "numpy>=2.6.0",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "torch>=2.16.0",
+    "torchaudio>=2.11.1",
+    "watchfiles>=1.3.0",
+]
+
+[project.scripts]
+noise-detection = "noise_detection:main"
+
+[[tool.uv.index]]
+url = "https://pytorch.org/"
+
+[build-system]
+requires = ["uv_build>=0.12.13,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
